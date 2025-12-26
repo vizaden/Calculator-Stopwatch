@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      background: #000;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.8;
+      transition: opacity 0.2s, background 0.2s;
+      z-index: 10;
+    }
+
+    .back-button:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+      stroke: #fff;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 60px 20px 20px;
+      max-width: 500px;
+      overflow: hidden;
+      gap: 12px;
+    }
+
+    .stopwatch-display {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin-bottom: 30px;
+      flex-shrink: 0;
+    }
+
+    .circle-track {
+      width: 100%;
+      height: 100%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .tick-marks {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    .tick {
+      position: absolute;
+      width: 1px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.5);
+      left: 50%;
+      top: 0;
+      transform-origin: 50% 150px;
+    }
+
+    .red-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ff3b30;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    .time-display {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 1;
+    }
+
+    .time-main {
+      font-size: 56px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .time-hundredths {
+      font-size: 56px;
+      font-weight: 600;
+      color: #ff3b30;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .laps-section {
+      width: 100%;
+      flex: 1;
+      min-height: 140px;
+      overflow-y: auto;
+      padding: 10px 0;
+      margin-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+    }
+
+    .laps-section::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .laps-section::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .laps-section::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+    }
+
+    .laps-section::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lap-number {
+      font-size: 18px;
+      font-weight: 500;
+      min-width: 40px;
+    }
+
+    .lap-number.active {
+      color: #ff3b30;
+    }
+
+    .lap-time {
+      font-size: 18px;
+      font-weight: 500;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      margin-left: 20px;
+      flex: 1;
+    }
+
+    .lap-difference {
+      font-size: 18px;
+      font-weight: 500;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 20px 0;
+      gap: 20px;
+      flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      background: #000;
+    }
+
+    .control-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .control-btn:hover {
+      opacity: 0.7;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .control-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: rgba(255, 255, 255, 0.7);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .play-pause-btn {
+      width: 80px;
+      height: 80px;
+      background: #ff3b30;
+      border: none;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
+    }
+
+    .play-pause-btn svg {
+      stroke: #fff;
+      stroke-width: 3;
+      fill: #fff;
+    }
+
+    .play-pause-btn:hover {
+      opacity: 0.9;
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.5);
+    }
+
+    .play-pause-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" onclick="window.location.href='front-page.html'" aria-label="Go back">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <div class="container">
+    <div class="stopwatch-display">
+      <div class="circle-track">
+        <div class="tick-marks" id="tickMarks"></div>
+        <div class="red-dot" id="redDot"></div>
+      </div>
+      <div class="time-display">
+        <span class="time-main" id="timeMain">00:05.</span>
+        <span class="time-hundredths" id="timeHundredths">06</span>
+      </div>
+    </div>
+
+    <div class="laps-section" id="lapsSection"></div>
+
+    <div class="controls">
+      <button class="control-btn" id="resetBtn" onclick="resetStopwatch()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+          <path d="M8 16H3v5"/>
+        </svg>
+      </button>
+
+      <button class="control-btn play-pause-btn" id="playPauseBtn" onclick="toggleStopwatch()">
+        <svg id="playPauseIcon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="4" width="4" height="16"/>
+          <rect x="14" y="4" width="4" height="16"/>
+        </svg>
+      </button>
+
+      <button class="control-btn" id="flagBtn" onclick="recordLap()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 2v20M4 2l16 4-16 4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let isRunning = false;
+    let intervalId = null;
+    let lapTimes = [];
+    let lapCounter = 0;
+
+    // Create tick marks around the circle
+    function createTickMarks() {
+      const tickMarks = document.getElementById('tickMarks');
+      const totalTicks = 60;
+      const radius = 150;
+      
+      for (let i = 0; i < totalTicks; i++) {
+        const tick = document.createElement('div');
+        tick.className = 'tick';
+        const angle = (i * 360) / totalTicks;
+        tick.style.transform = `rotate(${angle}deg)`;
+        tickMarks.appendChild(tick);
+      }
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const hundredths = Math.floor((ms % 1000) / 10);
+      
+      return {
+        minutes: String(minutes).padStart(2, '0'),
+        seconds: String(seconds).padStart(2, '0'),
+        hundredths: String(hundredths).padStart(2, '0')
+      };
+    }
+
+    function updateDisplay() {
+      const time = formatTime(elapsedTime);
+      document.getElementById('timeMain').textContent = `${time.minutes}:${time.seconds}.`;
+      document.getElementById('timeHundredths').textContent = time.hundredths;
+      
+      // Update red dot position (rotate around circle)
+      const totalSeconds = elapsedTime / 1000;
+      const angle = (totalSeconds % 60) * 6; // 6 degrees per second
+      const radius = 140; // slightly inside the 150px radius track
+      document.getElementById('redDot').style.transform = `translate(-50%, -50%) rotate(${angle}deg) translate(0, -${radius}px)`;
+    }
+
+    function toggleStopwatch() {
+      if (isRunning) {
+        pauseStopwatch();
+      } else {
+        startStopwatch();
+      }
+    }
+
+    function startStopwatch() {
+      if (!isRunning) {
+        startTime = Date.now() - elapsedTime;
+        isRunning = true;
+        
+        intervalId = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          updateDisplay();
+        }, 10);
+        
+        // Change icon to pause
+        document.getElementById('playPauseIcon').innerHTML = `
+          <rect x="6" y="4" width="4" height="16"/>
+          <rect x="14" y="4" width="4" height="16"/>
+        `;
+      }
+    }
+
+    function pauseStopwatch() {
+      if (isRunning) {
+        clearInterval(intervalId);
+        isRunning = false;
+        
+        // Change icon to play
+        document.getElementById('playPauseIcon').innerHTML = `
+          <path d="M8 5v14l11-7z"/>
+        `;
+      }
+    }
+
+    function resetStopwatch() {
+      pauseStopwatch();
+      elapsedTime = 0;
+      lapTimes = [];
+      lapCounter = 0;
+      updateDisplay();
+      updateLaps();
+    }
+
+    function recordLap() {
+      if (isRunning && elapsedTime > 0) {
+        lapCounter++;
+        const previousLapTime = lapTimes.length > 0 ? lapTimes[lapTimes.length - 1].totalTime : 0;
+        const lapTime = elapsedTime - previousLapTime;
+        
+        lapTimes.push({
+          lapNumber: lapCounter,
+          totalTime: elapsedTime,
+          lapTime: lapTime
+        });
+        
+        updateLaps();
+      }
+    }
+
+    function updateLaps() {
+      const lapsSection = document.getElementById('lapsSection');
+      lapsSection.innerHTML = '';
+      
+      if (lapTimes.length === 0) {
+        return;
+      }
+      
+      // Display laps in reverse order (most recent first)
+      for (let i = lapTimes.length - 1; i >= 0; i--) {
+        const lap = lapTimes[i];
+        const lapTime = formatTime(lap.lapTime);
+        const totalTime = formatTime(lap.totalTime);
+        const previousLap = i > 0 ? lapTimes[i - 1] : null;
+        const difference = previousLap ? formatTime(lap.lapTime) : formatTime(lap.totalTime);
+        
+        const lapItem = document.createElement('div');
+        lapItem.className = 'lap-item';
+        
+        const isActive = i === lapTimes.length - 1;
+        lapItem.innerHTML = `
+          <span class="lap-number ${isActive ? 'active' : ''}">${String(lap.lapNumber).padStart(2, '0')}</span>
+          <span class="lap-time">${totalTime.minutes}:${totalTime.seconds}.${totalTime.hundredths}</span>
+          <span class="lap-difference">+${difference.minutes}:${difference.seconds}.${difference.hundredths}</span>
+        `;
+        
+        lapsSection.appendChild(lapItem);
+      }
+    }
+
+    // Initialize
+    createTickMarks();
+    updateDisplay();
+  </script>
+</body>
+</html>
+

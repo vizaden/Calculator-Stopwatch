@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculator | Stopwatch</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        height: 100vh;
+        background: #fff;
+        font-family: 'Montserrat', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 80px;
+    }
+
+    .text {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        color: #000;
+        cursor: pointer;
+    }
+
+    .divider {
+        width: 2px;
+        height: 120px;
+        background-color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="text" onclick="window.location.href='calculator.html'">CALCULATOR</div>
+
+    <div class="divider"></div>
+
+    <div class="text" onclick="window.location.href='stopwatch.html'">STOPWATCH</div>
+  </div>
+
+</body>
+</html>
